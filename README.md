@@ -118,6 +118,7 @@ En 03-despliegue.md, la seccion local:
 ---
 
 ## Persona D - Nube: GKE, GitHub Actions y SonarQube
+# Yilmar
 
 ### Que implementa
 

@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: despachador
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: despachador
+          image: IMAGEN_DESPACHADOR
+          env:
+            - name: URL_TRABAJADOR
+              value: "http://trabajador:8000"
+            - name: CONCURRENCIA
+              valueFrom:
+                configMapKeyRef: { name: filtros-config, key: CONCURRENCIA }
+          volumeMounts:
+            - { name: datos, mountPath: /datos }
+      volumes:
+        - name: datos
+          persistentVolumeClaim: { claimName: lote }
