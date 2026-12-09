@@ -15,7 +15,3 @@ compile_commands.json
 # Binarios generados por make
 motor/arnes_histograma
 motor/pruebas_reducciones
-
-# Binarios generados por make
-motor/arnes_histograma
-motor/pruebas_reducciones
