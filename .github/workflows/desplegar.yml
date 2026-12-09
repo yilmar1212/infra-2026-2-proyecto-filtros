@@ -46,7 +46,7 @@ jobs:
         run: |
           gcloud auth configure-docker ${REGION}-docker.pkg.dev --quiet
           for c in trabajador despachador; do
-            docker build -t ${REGISTRO}/$c:${{ github.sha }} ./$c
+            docker build -f $c/Dockerfile -t ${REGISTRO}/$c:${{ github.sha }} .
             docker push ${REGISTRO}/$c:${{ github.sha }}
           done
 
