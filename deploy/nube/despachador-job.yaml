@@ -7,12 +7,38 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      initContainers:
+        - name: generar-lote
+          image: python:3.11-slim
+          command: ["python", "-c"]
+          args:
+            - |
+              from pathlib import Path
+              import random
+              entrada = Path("/datos/entrada")
+              entrada.mkdir(parents=True, exist_ok=True)
+              ancho = alto = 1024
+              for i in range(64):
+                  destino = entrada / f"img_{i:02d}.ppm"
+                  if destino.exists():
+                      continue
+                  rng = random.Random(i)
+                  with open(destino, "wb") as f:
+                      f.write(b"P6\n%d %d\n255\n" % (ancho, alto))
+                      f.write(rng.randbytes(ancho * alto * 3))
+              print(len(list(entrada.glob("*.ppm"))), "imagenes en", entrada)
+          volumeMounts:
+            - { name: datos, mountPath: /datos }
       containers:
         - name: despachador
           image: IMAGEN_DESPACHADOR
           env:
             - name: URL_TRABAJADOR
               value: "http://trabajador:8000"
+            - name: ENTORNO
+              value: "nube"
+            - name: TRABAJADORES
+              value: "REPLICAS_N"
             - name: CONCURRENCIA
               valueFrom:
                 configMapKeyRef: { name: filtros-config, key: CONCURRENCIA }

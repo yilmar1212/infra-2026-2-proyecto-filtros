@@ -2,6 +2,15 @@ name: desplegar
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
+    inputs:
+      replicas:
+        description: 'Réplicas del trabajador'
+        required: false
+        default: '3'
 
 env:
   REGION: us-central1
@@ -57,6 +66,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    env:
+      REPLICAS: ${{ inputs.replicas || '3' }}
     steps:
       - uses: actions/checkout@v4
       - uses: google-github-actions/auth@v2
@@ -70,8 +81,16 @@ jobs:
       - name: Aplicar manifiestos y esperar el rollout
         run: |
           sed -i "s|IMAGEN_TRABAJADOR|${REGISTRO}/trabajador:${{ github.sha }}|" deploy/nube/trabajador-deployment.yaml
+          sed -i "s|replicas: 3|replicas: ${REPLICAS}|" deploy/nube/trabajador-deployment.yaml
           sed -i "s|IMAGEN_DESPACHADOR|${REGISTRO}/despachador:${{ github.sha }}|" deploy/nube/despachador-job.yaml
+          sed -i "s|REPLICAS_N|${REPLICAS}|" deploy/nube/despachador-job.yaml
           kubectl delete job despachador --ignore-not-found
-          kubectl apply -f deploy/nube/
+          kubectl apply -f deploy/nube/trabajador-deployment.yaml -f deploy/nube/trabajador-service.yaml -f deploy/nube/configmap.yaml -f deploy/nube/pvc.yaml
           kubectl rollout status deployment/trabajador --timeout=300s
           kubectl get pods -o wide
+          kubectl apply -f deploy/nube/despachador-job.yaml
+      - name: Esperar al despachador y mostrar el throughput
+        run: |
+          kubectl wait --for=condition=complete job/despachador --timeout=900s || { kubectl describe job/despachador; kubectl logs job/despachador --all-containers=true || true; exit 1; }
+          echo "=== Réplicas: ${REPLICAS} ==="
+          kubectl logs job/despachador -c despachador
