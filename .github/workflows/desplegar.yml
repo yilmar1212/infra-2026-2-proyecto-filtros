@@ -58,6 +58,9 @@ jobs:
             docker build -f $c/Dockerfile -t ${REGISTRO}/$c:${{ github.sha }} .
             docker push ${REGISTRO}/$c:${{ github.sha }}
           done
+          docker build -f deploy/nube/Dockerfile.generador -t ${REGISTRO}/generador:${{ github.sha }} .
+          docker run --rm ${REGISTRO}/generador:${{ github.sha }} generar /tmp/prueba.ppm 64 64
+          docker push ${REGISTRO}/generador:${{ github.sha }}
 
   desplegar:
     needs: publicar
@@ -83,6 +86,7 @@ jobs:
           sed -i "s|IMAGEN_TRABAJADOR|${REGISTRO}/trabajador:${{ github.sha }}|" deploy/nube/trabajador-deployment.yaml
           sed -i "s|replicas: 3|replicas: ${REPLICAS}|" deploy/nube/trabajador-deployment.yaml
           sed -i "s|IMAGEN_DESPACHADOR|${REGISTRO}/despachador:${{ github.sha }}|" deploy/nube/despachador-job.yaml
+          sed -i "s|IMAGEN_GENERADOR|${REGISTRO}/generador:${{ github.sha }}|" deploy/nube/despachador-job.yaml
           sed -i "s|REPLICAS_N|${REPLICAS}|" deploy/nube/despachador-job.yaml
           kubectl delete job despachador --ignore-not-found
           kubectl apply -f deploy/nube/trabajador-deployment.yaml -f deploy/nube/trabajador-service.yaml -f deploy/nube/configmap.yaml -f deploy/nube/pvc.yaml
@@ -93,4 +97,5 @@ jobs:
         run: |
           kubectl wait --for=condition=complete job/despachador --timeout=900s || { kubectl describe job/despachador; kubectl logs job/despachador --all-containers=true || true; exit 1; }
           echo "=== Réplicas: ${REPLICAS} ==="
+          kubectl logs job/despachador -c generar-lote || true
           kubectl logs job/despachador -c despachador

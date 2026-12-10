@@ -9,24 +9,21 @@ spec:
       restartPolicy: Never
       initContainers:
         - name: generar-lote
-          image: python:3.11-slim
-          command: ["python", "-c"]
+          image: IMAGEN_GENERADOR
+          command: ["sh", "-c"]
           args:
             - |
-              from pathlib import Path
-              import random
-              entrada = Path("/datos/entrada")
-              entrada.mkdir(parents=True, exist_ok=True)
-              ancho = alto = 1024
-              for i in range(64):
-                  destino = entrada / f"img_{i:02d}.ppm"
-                  if destino.exists():
-                      continue
-                  rng = random.Random(i)
-                  with open(destino, "wb") as f:
-                      f.write(b"P6\n%d %d\n255\n" % (ancho, alto))
-                      f.write(rng.randbytes(ancho * alto * 3))
-              print(len(list(entrada.glob("*.ppm"))), "imagenes en", entrada)
+              mkdir -p /datos/entrada
+              n=`ls /datos/entrada 2>/dev/null | wc -l`
+              if [ "$n" -ge 64 ]; then
+                echo "lote ya presente: $n imagenes"
+                exit 0
+              fi
+              for i in `seq -w 1 64`; do
+                generar /datos/entrada/img_$i.ppm 1024 1024
+              done
+              echo "imagenes generadas:"
+              ls /datos/entrada | wc -l
           volumeMounts:
             - { name: datos, mountPath: /datos }
       containers:
