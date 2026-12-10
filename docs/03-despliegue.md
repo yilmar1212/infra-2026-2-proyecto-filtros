@@ -93,3 +93,4 @@ Máquina de medición: Intel Core i7-1165G7 @ 2.80GHz (4 núcleos físicos, 8 hi
 
 **Análisis:**
 Al pasar de 1 a 4 trabajadores, el *throughput* aumentó 2.89 veces. Aunque el aumento es significativo, no es lineal (no es 4x). Esto ocurre porque la máquina local tiene recursos físicos finitos (núcleos de CPU), y al ejecutar 4 contenedores del trabajador (cada uno usando 2 hilos con OpenMP), el sistema operativo satura los núcleos disponibles.
+
