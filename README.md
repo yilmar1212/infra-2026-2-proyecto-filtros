@@ -161,7 +161,7 @@ D depende de que el motor y el trabajador ya funcionen para poder desplegar. Par
 El flujo `.github/workflows/desplegar.yml` compila el motor con `-Wall -Wextra`,
 corre `make -C motor pruebas`, analiza con SonarQube Cloud, publica las imágenes
 con la etiqueta `${{ github.sha }}` y despliega en GKE con `kubectl rollout status`.
-La autenticación usa Workload Identity Federation, sin llaves guardadas.
+La autenticación usa Workload Identity Federation, sin llaves guardadas. Para desplegar y medir se usa el botón **Run workflow** de la pestaña Actions, con el parámetro `replicas` (1 o 3).
 
 | Nombre | Tipo | Uso |
 |---|---|---|
