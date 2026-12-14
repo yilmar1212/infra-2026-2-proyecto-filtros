@@ -206,7 +206,7 @@ $$S(r) = \frac{X(r)}{X(1)} \qquad E(r) = \frac{S(r)}{r}$$
 | GKE | 1 | 2 | 64 | | | | |
 | GKE | 3 | 2 | 64 | | | | |
 
-Las mediciones locales se hicieron en un Intel Core i7-1165G7 (4 núcleos físicos, 8 hilos, 16 GB de RAM); los nodos de la nube son `e2-standard-4` (4 vCPU). El hardware es distinto, así que las cifras locales y las de la nube se comparan por su comportamiento al aumentar los trabajadores, no por el valor absoluto. <!-- COMPLETAR: observación de dos o tres frases sobre cuándo conviene más hilos por réplica y cuándo más réplicas -->
+Las mediciones locales se hicieron en un Intel Core i7-1165G7 (4 núcleos físicos, 8 hilos, 16 GB de RAM); los nodos de la nube son `e2-standard-4` (4 vCPU). El hardware es distinto, así que las cifras locales y las de la nube se comparan por su comportamiento al aumentar los trabajadores, no por el valor absoluto. Aumentar los hilos de OpenMP por réplica reduce la latencia de cada petición individual (especialmente en imágenes grandes como 4096x4096), pero sufre rendimientos decrecientes por sincronización y ancho de banda de memoria. En cambio, escalar el número de réplicas horizontales detrás del Service incrementa el throughput agregado al procesar múltiples imágenes independientes en paralelo sin contención interna por imagen.
 
 ## 2.9 Gasto del crédito y apagado
 
